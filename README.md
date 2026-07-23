@@ -16,39 +16,8 @@ By eliminating manual data extraction and consolidation routines, this pipeline 
 ---
 ## 🏗️ Architecture Diagram
 
-[ Log & Ticket Sources ] 
-         │
-         ▼ (S3 Event Notifications / EventBridge)
-    ┌──────────┐
-    │  S3 Raw  │  ◄── Stores raw JSON tickets & system .log files
-    └────┬─────┘
-         │
-         ▼ 
-    ┌──────────┐
-    │  Lambda  │  ◄── Validates incoming files & triggers Glue Workflow
-    └────┬─────┘
-         │
-         ▼
-  ┌──────────────┐
-  │   AWS Glue   │  ◄── PySpark ETL: cleans, parses, transforms & joins data
-  └──────┬───────┘
-         │
-         ▼
-  ┌──────────────┐
-  │ S3 Processed │  ◄── Stores clean, partitioned Parquet/ORC data
-  └──────┬───────┘
-         │
-         ├─────────────────────────────────────────┐
-         ▼                                         ▼
-  ┌──────────────┐                         ┌──────────────┐
-  │ Glue Crawler │ ──(Updates Schema)──►   │ Glue Catalog │
-  └──────────────┘                         └──────┬───────┘
-                                                  │ (Reads Schema)
-                                                  ▼
-                                           ┌──────────────┐
-                                           │  AWS Athena  │ ◄── SQL Analytics / BI Dashboards
-                                           └──────────────┘
-└──────────────┘
+
+<img width="704" height="334" alt="image" src="https://github.com/user-attachments/assets/a1caf6d8-eb5b-49f9-8f42-b3e119ed4179" />
 
 ---
 

@@ -45,17 +45,3 @@ By eliminating manual data extraction and consolidation routines, this pipeline 
    * Analysts query processed data immediately using standard SQL in **Amazon Athena**.
 
 ---
-
-## 📂 Repository Structure
-
-```text
-├── lambda/
-│   └── trigger_glue_job.py      # Lambda function to validate event & trigger Glue ETL
-├── glue_jobs/
-│   └── process_logs_tickets.py  # PySpark ETL script for cleaning & transformation
-├── schemas/
-│   ├── tickets_schema.json      # Expected schema definition for ticket imports
-│   └── logs_schema.json         # Log parsing regular expressions & schema maps
-├── templates/
-│   └── infrastructure.yaml      # AWS CloudFormation / SAM deployment template
-└── README.md

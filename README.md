@@ -16,31 +16,38 @@ By eliminating manual data extraction and consolidation routines, this pipeline 
 ---
 ## 🏗️ Architecture Diagram
 
-[ Log & Ticket Sources ]
-│
-▼
-┌──────────┐
-│  S3 Raw  │  ◄── (File Upload Event / Schedule)
-└────┬─────┘
-│
-▼
-┌──────────┐
-│  Lambda  │  ◄── Triggers Glue Crawlers / Job Execution
-└────┬─────┘
-│
-▼
-┌──────────┐
-│ AWS Glue │  ◄── Cleans, schema matches, and normalizes log/ticket data
-└────┬─────┘
-│
-▼
-┌──────────────┐
-│ S3 Processed │  ◄── Stores in optimized columnar format (Parquet/ORC)
-└──────┬───────┘
-│
-▼
-┌──────────────┐
-│  AWS Athena  │  ◄── Enables instant SQL analytics & dashboard reporting
+[ Log & Ticket Sources ] 
+         │
+         ▼ (S3 Event Notifications / EventBridge)
+    ┌──────────┐
+    │  S3 Raw  │  ◄── Stores raw JSON tickets & system .log files
+    └────┬─────┘
+         │
+         ▼ 
+    ┌──────────┐
+    │  Lambda  │  ◄── Validates incoming files & triggers Glue Workflow
+    └────┬─────┘
+         │
+         ▼
+  ┌──────────────┐
+  │   AWS Glue   │  ◄── PySpark ETL: cleans, parses, transforms & joins data
+  └──────┬───────┘
+         │
+         ▼
+  ┌──────────────┐
+  │ S3 Processed │  ◄── Stores clean, partitioned Parquet/ORC data
+  └──────┬───────┘
+         │
+         ├─────────────────────────────────────────┐
+         ▼                                         ▼
+  ┌──────────────┐                         ┌──────────────┐
+  │ Glue Crawler │ ──(Updates Schema)──►   │ Glue Catalog │
+  └──────────────┘                         └──────┬───────┘
+                                                  │ (Reads Schema)
+                                                  ▼
+                                           ┌──────────────┐
+                                           │  AWS Athena  │ ◄── SQL Analytics / BI Dashboards
+                                           └──────────────┘
 └──────────────┘
 
 ---
